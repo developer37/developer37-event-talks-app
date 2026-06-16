@@ -197,6 +197,24 @@ header {
     transform: translateY(0);
 }
 
+.btn-secondary {
+    background-color: var(--bg-surface);
+    color: var(--text-secondary);
+    border-color: var(--border-color);
+}
+
+.btn-secondary:hover {
+    background-color: var(--bg-surface-hover);
+    color: var(--text-primary);
+    border-color: var(--text-muted);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-sm);
+}
+
+.btn-secondary:active {
+    transform: translateY(0);
+}
+
 .btn-tweet {
     background-color: #1d9bf0;
     color: white;
@@ -373,6 +391,37 @@ header {
     justify-content: space-between;
     align-items: center;
     margin-bottom: 0.75rem;
+}
+
+.card-meta-right {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* Copy to Clipboard button on cards */
+.card-copy-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-muted);
+    padding: 3px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: all var(--transition-fast);
+    flex-shrink: 0;
+}
+
+.release-card:hover .card-copy-btn {
+    opacity: 1;
+}
+
+.card-copy-btn:hover {
+    color: var(--primary);
+    background-color: var(--primary-glow);
 }
 
 .date-badge {

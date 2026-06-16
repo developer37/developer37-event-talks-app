@@ -8,6 +8,7 @@ let searchQuery = '';
 // DOM Elements
 const refreshBtn = document.getElementById('refreshBtn');
 const refreshIcon = document.getElementById('refreshIcon');
+const exportBtn = document.getElementById('exportBtn');
 const searchInput = document.getElementById('searchInput');
 const filterPills = document.getElementById('filterPills');
 const cardsList = document.getElementById('cardsList');
@@ -39,6 +40,9 @@ document.addEventListener('DOMContentLoaded', () => {
 // Setup Events
 function setupEventListeners() {
     refreshBtn.addEventListener('click', fetchReleases);
+
+    // Export CSV
+    exportBtn.addEventListener('click', exportToCSV);
     
     // Search Filter
     searchInput.addEventListener('input', (e) => {
@@ -174,7 +178,15 @@ function renderCards() {
         card.innerHTML = `
             <div class="card-meta">
                 <span class="category-badge ${catClass}">${item.category}</span>
-                <span class="date-badge">${item.date}</span>
+                <div class="card-meta-right">
+                    <span class="date-badge">${item.date}</span>
+                    <button class="card-copy-btn" title="Copy to clipboard" data-id="${item.id}">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                    </button>
+                </div>
             </div>
             <div class="card-title-text">${getCleanTitleSnippet(item.raw_text)}</div>
             <div class="card-excerpt">${excerpt}</div>
@@ -182,6 +194,13 @@ function renderCards() {
         
         card.addEventListener('click', () => {
             selectCard(item.id);
+        });
+
+        // Copy button — stop propagation so it doesn't also select the card
+        const copyBtn = card.querySelector('.card-copy-btn');
+        copyBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            copyToClipboard(item.id);
         });
         
         cardsList.appendChild(card);
@@ -330,6 +349,73 @@ function updateCharCount() {
         charCounter.className = 'char-counter';
         tweetBtn.disabled = false;
     }
+}
+
+// Copy a release note's text to the clipboard
+function copyToClipboard(id) {
+    const update = updatesState.find(item => item.id === id);
+    if (!update) return;
+
+    const textToCopy = `[${update.category}] ${update.date}\n\n${update.raw_text}\n\nSource: ${update.link}`;
+
+    navigator.clipboard.writeText(textToCopy).then(() => {
+        // Flash the button icon to a checkmark
+        const btn = document.querySelector(`.card-copy-btn[data-id="${id}"]`);
+        if (btn) {
+            btn.innerHTML = `
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>`;
+            btn.style.color = 'var(--primary)';
+            setTimeout(() => {
+                btn.innerHTML = `
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>`;
+                btn.style.color = '';
+            }, 2000);
+        }
+        showToast('Copied to clipboard!', 'success');
+    }).catch(() => {
+        showToast('Failed to copy. Please try again.', 'error');
+    });
+}
+
+// Export filtered results to a CSV file
+function exportToCSV() {
+    if (filteredState.length === 0) {
+        showToast('Nothing to export. Try changing your filters.', 'error');
+        return;
+    }
+
+    // Escape a single CSV cell value
+    const escapeCell = (val) => `"${String(val).replace(/"/g, '""').replace(/\n/g, ' ').trim()}"`;
+
+    const headers = ['Date', 'Category', 'Content', 'Link'];
+    const rows = filteredState.map(item => [
+        escapeCell(item.date),
+        escapeCell(item.category),
+        escapeCell(item.raw_text),
+        escapeCell(item.link)
+    ]);
+
+    const csvContent = [
+        headers.map(escapeCell).join(','),
+        ...rows.map(row => row.join(','))
+    ].join('\n');
+
+    const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `bigquery-releases-${new Date().toISOString().split('T')[0]}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    showToast(`Exported ${filteredState.length} entries to CSV.`, 'success');
 }
 
 // Show Alert Toasts
