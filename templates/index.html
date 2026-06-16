@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Notes Hub</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23080c14%22/><circle cx=%2250%22 cy=%2250%22 r=%2230%22 fill=%22none%22 stroke=%22%2300e5ff%22 stroke-width=%2210%22/></svg>">
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="bg-glow"></div>
+    <div class="bg-glow-left"></div>
+
+    <!-- Header Section -->
+    <header>
+        <div class="logo-container">
+            <div class="logo-icon">
+                <!-- Database/BigQuery style SVG -->
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2C6.48 2 2 4.02 2 6.5v11C2 19.98 6.48 22 12 22s10-2.02 10-4.5v-11C22 4.02 17.52 2 12 2zm0 18c-4.42 0-8-1.57-8-3.5V15c1.88 1.25 4.79 2 8 2s6.12-.75 8-2v1.5c0 1.93-3.58 3.5-8 3.5zm0-4.5c-4.42 0-8-1.57-8-3.5v-1.5c1.88 1.25 4.79 2 8 2s6.12-.75 8-2v1.5c0 1.93-3.58 3.5-8 3.5zm0-4.5C7.58 11 4 9.43 4 7.5S7.58 4 12 4s8 1.57 8 3.5S16.42 11 12 11z"/>
+                </svg>
+            </div>
+            <div class="logo-text">BigQuery Release Hub</div>
+        </div>
+        <div class="controls-container">
+            <button id="refreshBtn" class="btn btn-primary" title="Refresh Release Notes">
+                <svg id="refreshIcon" class="spinner-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+                </svg>
+                <span>Refresh Feed</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- App Container -->
+    <div class="app-container">
+        <!-- Feed Panel (Left side) -->
+        <div class="feed-panel">
+            <div class="search-filter-section">
+                <!-- Search Input -->
+                <div class="search-wrapper">
+                    <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" id="searchInput" class="search-input" placeholder="Search release notes...">
+                </div>
+
+                <!-- Filter Pills -->
+                <div id="filterPills" class="filter-pills">
+                    <button class="filter-pill active" data-category="all">All</button>
+                    <button class="filter-pill" data-category="Feature">Features</button>
+                    <button class="filter-pill" data-category="Changed">Changed</button>
+                    <button class="filter-pill" data-category="Deprecated">Deprecated</button>
+                    <button class="filter-pill" data-category="Bug Fix">Fixes</button>
+                    <button class="filter-pill" data-category="General">General</button>
+                </div>
+            </div>
+
+            <!-- Cards Container -->
+            <div id="cardsList" class="cards-list">
+                <!-- Cards will be populated by JS -->
+                <!-- Shimmer Loading Template -->
+                <div class="shimmer-container" id="shimmerLoaders" style="display: none;">
+                    <div class="release-card shimmer-card">
+                        <div class="shimmer-line title"></div>
+                        <div class="shimmer-line excerpt"></div>
+                        <div class="shimmer-line excerpt-short"></div>
+                    </div>
+                    <div class="release-card shimmer-card">
+                        <div class="shimmer-line title"></div>
+                        <div class="shimmer-line excerpt"></div>
+                        <div class="shimmer-line excerpt-short"></div>
+                    </div>
+                    <div class="release-card shimmer-card">
+                        <div class="shimmer-line title"></div>
+                        <div class="shimmer-line excerpt"></div>
+                        <div class="shimmer-line excerpt-short"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detail Panel (Right side) -->
+        <div id="detailPanel" class="detail-panel">
+            <!-- Initial Empty State -->
+            <div id="emptyDetailState" class="empty-state">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                    <polyline points="10 9 9 9 8 9"></polyline>
+                </svg>
+                <h3>No Update Selected</h3>
+                <p>Select a release note from the list to view full details and compose a Tweet.</p>
+            </div>
+
+            <!-- Detail Content (hidden initially) -->
+            <div id="detailContent" style="display: none; height: 100%; flex-direction: column;">
+                <!-- Header of Details -->
+                <div class="detail-header">
+                    <div class="detail-title-group">
+                        <div class="detail-meta">
+                            <span id="detailCategory" class="category-badge"></span>
+                            <span id="detailDate" class="date-badge"></span>
+                        </div>
+                        <h2 id="detailTitle" class="detail-title"></h2>
+                    </div>
+                    <a id="detailSourceLink" class="btn" target="_blank" rel="noopener noreferrer">
+                        <span>Original Notes</span>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                            <polyline points="15 3 21 3 21 9"></polyline>
+                            <line x1="10" y1="14" x2="21" y2="3"></line>
+                        </svg>
+                    </a>
+                </div>
+
+                <!-- Rich Text Body -->
+                <div id="detailBody" class="detail-body">
+                    <!-- Loaded dynamically -->
+                </div>
+
+                <!-- Tweet Composer Panel -->
+                <div class="composer-section">
+                    <div class="composer-title">
+                        <span>Tweet Composer</span>
+                        <span id="charCounter" class="char-counter">0 / 280</span>
+                    </div>
+                    <textarea id="tweetTextarea" class="tweet-textarea" placeholder="What's happening? Compose your update here..."></textarea>
+                    
+                    <div class="composer-actions">
+                        <span class="composer-tip">📝 You can edit the text before posting. The link to original notes is automatically appended.</span>
+                        <button id="tweetBtn" class="btn btn-tweet">
+                            <!-- Twitter/X style SVG logo -->
+                            <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                            </svg>
+                            <span>Share on X / Twitter</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast">
+        <svg id="toastIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <!-- Dynamic SVG -->
+        </svg>
+        <span id="toastMsg"></span>
+    </div>
+
+    <!-- JavaScript File -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
