@@ -9,6 +9,7 @@ let searchQuery = '';
 const refreshBtn = document.getElementById('refreshBtn');
 const refreshIcon = document.getElementById('refreshIcon');
 const exportBtn = document.getElementById('exportBtn');
+const themeToggle = document.getElementById('themeToggle');
 const searchInput = document.getElementById('searchInput');
 const filterPills = document.getElementById('filterPills');
 const cardsList = document.getElementById('cardsList');
@@ -43,6 +44,19 @@ function setupEventListeners() {
 
     // Export CSV
     exportBtn.addEventListener('click', exportToCSV);
+
+    // Theme Toggle
+    themeToggle.addEventListener('click', () => {
+        const html = document.documentElement;
+        const isLight = html.getAttribute('data-theme') === 'light';
+        if (isLight) {
+            html.removeAttribute('data-theme');
+            localStorage.setItem('theme', 'dark');
+        } else {
+            html.setAttribute('data-theme', 'light');
+            localStorage.setItem('theme', 'light');
+        }
+    });
     
     // Search Filter
     searchInput.addEventListener('input', (e) => {
